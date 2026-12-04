@@ -218,6 +218,7 @@ class Testsap_hdbsql(ModuleTestCase):
             self.assertIn('-Z', executed_cmd)
             self.assertIn('key1=value1', executed_cmd)
             self.assertIn('key2=value2', executed_cmd)
+    
     def test_invalid_parameter_types(self):
         """Reject invalid types before executing hdbsql."""
         for parameter in ('query', 'properties'):
