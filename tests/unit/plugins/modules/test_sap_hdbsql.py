@@ -218,3 +218,31 @@ class Testsap_hdbsql(ModuleTestCase):
             self.assertIn('-Z', executed_cmd)
             self.assertIn('key1=value1', executed_cmd)
             self.assertIn('key2=value2', executed_cmd)
+            
+    def test_invalid_parameter_types(self):
+        """Reject invalid types before executing hdbsql."""
+        for parameter in ('query', 'properties'):
+            for value in (False, True, 123, [False], [123]):
+                with self.subTest(parameter=parameter, value=value):
+                    args = {
+                        'sid': "HDB",
+                        'instance': "01",
+                        'password': "pwd",
+                        'query': ["SELECT 1 FROM DUMMY;"]
+                    }
+                    args[parameter] = value
+
+                    with patch.object(
+                        basic.AnsibleModule, 'run_command'
+                    ) as run_command:
+                        run_command.return_value = 0, '', ''
+
+                        with self.assertRaises(AnsibleFailJson) as result:
+                            with set_module_args(args):
+                                self.module.main()
+
+                        self.assertIn(
+                            parameter, result.exception.args[0]['msg']
+                        )
+                        run_command.assert_not_called()
+                
